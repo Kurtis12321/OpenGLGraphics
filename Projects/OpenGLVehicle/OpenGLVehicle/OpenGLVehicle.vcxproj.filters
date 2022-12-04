@@ -16,6 +16,9 @@
     <Filter Include="Shaders">
       <UniqueIdentifier>{b67460f8-8b4e-4835-9207-15d2cebef7ea}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\Car">
+      <UniqueIdentifier>{2931d332-d1aa-4fb1-bf38-726ed3270586}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -34,10 +37,22 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Car.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Car</Filter>
     </ClCompile>
     <ClCompile Include="Wheel.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Car</Filter>
+    </ClCompile>
+    <ClCompile Include="Tyre.cpp">
+      <Filter>Source Files\Car</Filter>
+    </ClCompile>
+    <ClCompile Include="Door.cpp">
+      <Filter>Source Files\Car</Filter>
+    </ClCompile>
+    <ClCompile Include="Window.cpp">
+      <Filter>Source Files\Car</Filter>
+    </ClCompile>
+    <ClCompile Include="Body.cpp">
+      <Filter>Source Files\Car</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -54,10 +69,22 @@
       <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="Car.h">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Car</Filter>
     </ClInclude>
     <ClInclude Include="Wheel.h">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Car</Filter>
+    </ClInclude>
+    <ClInclude Include="Tyre.h">
+      <Filter>Source Files\Car</Filter>
+    </ClInclude>
+    <ClInclude Include="Door.h">
+      <Filter>Source Files\Car</Filter>
+    </ClInclude>
+    <ClInclude Include="Window.h">
+      <Filter>Source Files\Car</Filter>
+    </ClInclude>
+    <ClInclude Include="Body.h">
+      <Filter>Source Files\Car</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

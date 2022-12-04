@@ -10,14 +10,21 @@
 #include "shader_setup.h"
 
 class Wheel;
+class Body;
 
 class Car {
 
-	Wheel* wheelFront;
+
+	Body* carBody; //contains door & window
+	Wheel* wheelFront; // contains tyre
 	Wheel* wheelRear;
 
-	// Textures for car body and wheels
-	GLuint bodyTexture, wheelTexture;
+	GLuint carBodyTexture;
+	GLuint carBodyNormalMap;
+	GLuint wheelTexture;
+	GLuint wheelNormalMap;
+	GLuint tyreTexture;
+	GLuint tyreNormalMap;
 
 	// Shader program for drawing the car
 	GLuint carShader;
@@ -25,11 +32,10 @@ class Car {
 	// Uniform variable locations in carShader
 	GLuint locT;
 
-
 public:
 
 	Car();
-	void renderCar(float x, float y, float scale, float orientation);
+	void renderCar(float x, float y, float scale, float rotation);
 
 };
 

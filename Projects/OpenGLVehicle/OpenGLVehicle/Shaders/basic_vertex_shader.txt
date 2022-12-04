@@ -1,6 +1,7 @@
 #version 330
 
 uniform mat4 T;
+//uniform mat4 S;
 
 // input vertex packet
 layout (location = 0) in vec4 position;
@@ -23,6 +24,9 @@ void main(void) {
 
 	outputVertex.colour = colour;
 	outputVertex.textureCoord = textureCoord;
+
+	//mat4 transform = T * S;
+	
 	vec4 pos = vec4(position.x, position.y, 0.0, 1.0);
 	gl_Position = T* pos; // MUST set gl_Position
 }

@@ -1,7 +1,5 @@
 #include "Wheel.h"
 
-using namespace std;
-
 struct GUVector2
 {
 	float x;

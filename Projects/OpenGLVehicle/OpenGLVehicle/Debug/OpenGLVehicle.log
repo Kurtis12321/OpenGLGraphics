@@ -1,13 +1,2 @@
-﻿  Circle.cpp
-C:\Users\30036965\Downloads\CS2S565Week09 - Snowman and Hierarchy2 - Sln\CS2S565Week09 - Snowman andHierarchy- Sln\OpenGLVehicle\Circle.cpp(11,27): warning C4305: 'initializing': truncation from 'double' to 'float'
-  main.cpp
-C:\Users\30036965\Downloads\CS2S565Week09 - Snowman and Hierarchy2 - Sln\CS2S565Week09 - Snowman andHierarchy- Sln\OpenGLVehicle\main.cpp(654,24): warning C4244: '+=': conversion from 'double' to 'float', possible loss of data
-C:\Users\30036965\Downloads\CS2S565Week09 - Snowman and Hierarchy2 - Sln\CS2S565Week09 - Snowman andHierarchy- Sln\OpenGLVehicle\main.cpp(655,25): warning C4244: '+=': conversion from 'double' to 'float', possible loss of data
-C:\Users\30036965\Downloads\CS2S565Week09 - Snowman and Hierarchy2 - Sln\CS2S565Week09 - Snowman andHierarchy- Sln\OpenGLVehicle\main.cpp(656,24): warning C4244: '+=': conversion from 'double' to 'float', possible loss of data
-  shader_setup.cpp
-  Snowman.cpp
-  texture_loader.cpp
-C:\Users\30036965\Downloads\CS2S565Week09 - Snowman and Hierarchy2 - Sln\CS2S565Week09 - Snowman andHierarchy- Sln\OpenGLVehicle\texture_loader.cpp(163,24): warning C4838: conversion from 'UINT' to 'INT' requires a narrowing conversion
-C:\Users\30036965\Downloads\CS2S565Week09 - Snowman and Hierarchy2 - Sln\CS2S565Week09 - Snowman andHierarchy- Sln\OpenGLVehicle\texture_loader.cpp(163,27): warning C4838: conversion from 'UINT' to 'INT' requires a narrowing conversion
-  Generating Code...
-  OpenGLVehicle.vcxproj -> C:\Users\30036965\Downloads\CS2S565Week09 - Snowman and Hierarchy2 - Sln\CS2S565Week09 - Snowman andHierarchy- Sln\Debug\OpenGLVehicle.exe
+﻿  Car.cpp
+  OpenGLVehicle.vcxproj -> E:\- GIT\OpenGLGraphics\Projects\OpenGLVehicle\Debug\OpenGLVehicle.exe

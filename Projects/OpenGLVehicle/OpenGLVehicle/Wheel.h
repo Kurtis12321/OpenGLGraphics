@@ -10,9 +10,10 @@
 #include "shader_setup.h"
 
 class Wheel {
-
-	// Variables to represent the VBO and VAO of the circle object
-	GLuint wheelVAO, vertexPositionVBO, texCoordVBO;
+	
+	GLuint wheelVAO;
+	GLuint vertexPositionVBO;
+	GLuint texCoordVBO;
 
 public:
 
