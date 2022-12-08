@@ -9,11 +9,17 @@
 #include "texture_loader.h"
 #include "shader_setup.h"
 
-class Wheel {
-	
+#include "globals.h"
+
+// declare tyre as a class to prevent include loops
+class Tyre;
+
+class Wheel
+{
 	GLuint wheelVAO;
-	GLuint vertexPositionVBO;
-	GLuint texCoordVBO;
+	GLuint wheelVertexPositionVBO;
+	GLuint wheelTexCoordVBO;
+	Tyre* tyre;
 
 public:
 
@@ -21,7 +27,7 @@ public:
 	Wheel();
 
 	// Render circle - all relevant transformations are assumed to be setup before calling this function
-	void render(void);
+	void render(GLuint texture, GLuint normalMap, GLuint tyreTexture, GLuint tyreNormalMap);
 
 };
 

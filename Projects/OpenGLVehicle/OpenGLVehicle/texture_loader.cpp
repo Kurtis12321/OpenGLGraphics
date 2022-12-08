@@ -160,7 +160,7 @@ GLuint wicLoadTexture(const std::wstring& filename) {
 	if (SUCCEEDED(hr))
 		hr = textureBitmap->GetSize(&w, &h);
 
-	WICRect rect = {0, 0, w, h};
+	WICRect rect = {0, 0, (int)w, (int)h};
 
 	if (SUCCEEDED(hr))
 		hr = textureBitmap->Lock(&rect, WICBitmapLockRead, &lock);
@@ -252,6 +252,54 @@ GLuint fiLoadTexture(const char *filename) {
 
 	return newTexture;
 }
+GLuint fiLoadTextureAlpha(const char* filename) {
 
+	BOOL				fiOkay = FALSE;
+	GLuint				newTexture = 0;
+	fipImage			I;
+
+	fiOkay = I.load(filename);
+
+	if (!fiOkay) {
+
+		cout << "FreeImagePlus: Cannot open image file.\n";
+		return 0;
+	}
+
+	fiOkay = I.flipVertical();
+	//fiOkay = I.convertTo24Bits();
+
+	if (!fiOkay) {
+
+		cout << "FreeImagePlus: Conversion to 24 bits successful.\n";
+		return 0;
+	}
+
+	auto w = I.getWidth();
+	auto h = I.getHeight();
+
+	BYTE* buffer = I.accessPixels();
+
+	if (!buffer) {
+
+		cout << "FreeImagePlus: Cannot access bitmap data.\n";
+		return 0;
+	}
+
+	glGenTextures(1, &newTexture);
+	glBindTexture(GL_TEXTURE_2D, newTexture);
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_BGRA, GL_UNSIGNED_BYTE, buffer);
+
+	// Setup default texture properties
+	if (newTexture) {
+
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+	}
+
+	return newTexture;
+}
 #pragma endregion
 

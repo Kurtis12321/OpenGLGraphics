@@ -1,4 +1,3 @@
-
 #pragma once
 
 // Note: Comment this out to remove WIC features from texture_loader
@@ -18,4 +17,7 @@ GLuint wicLoadTexture(const std::wstring& filename);
 #endif
 
 // FreeImage texture loader
-GLuint fiLoadTexture(const char *filename);
+GLuint fiLoadTexture(const char* filename);
+// FreeImage texture loader
+GLuint fiLoadTextureAlpha(const char* filename);
+

@@ -86,12 +86,18 @@
     <ClInclude Include="Body.h">
       <Filter>Source Files\Car</Filter>
     </ClInclude>
+    <ClInclude Include="globals.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Text Include="Shaders\basic_fragment_shader.txt">
       <Filter>Shaders</Filter>
     </Text>
     <Text Include="Shaders\basic_vertex_shader.txt">
+      <Filter>Shaders</Filter>
+    </Text>
+    <Text Include="circleFragmentShader.txt">
       <Filter>Shaders</Filter>
     </Text>
   </ItemGroup>

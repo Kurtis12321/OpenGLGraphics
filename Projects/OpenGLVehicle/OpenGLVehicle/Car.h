@@ -12,9 +12,8 @@
 class Wheel;
 class Body;
 
-class Car {
-
-
+class Car
+{
 	Body* carBody; //contains door & window
 	Wheel* wheelFront; // contains tyre
 	Wheel* wheelRear;
@@ -35,7 +34,7 @@ class Car {
 public:
 
 	Car();
-	void renderCar(float x, float y, float scale, float rotation);
+	void render(float x, float y, float scale, float rotation);
 
 };
 

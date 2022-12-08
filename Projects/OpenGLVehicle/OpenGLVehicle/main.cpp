@@ -10,124 +10,129 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <stack>
+
 #include "Car.h"
+
+
+/////////////
+///
+///	TODO:
+///
+///	add additional vertex points to the car body to make the texture look better
+///	fix tyre texture / remove tyre texture and use colour instead
+///	create a matrix stack hierarchy object
+/// animation / interaction elements
+///
+/// cleanup code
+///
+///	comment code
+///
+///
+
+
+using namespace std;
 
 // Function prototypes
 void init(int argc, char* argv[]);
 void display(void);
+void setupBackgroundQuad(void);
+void drawBackgroundQuad(void);
 
-void drawCar(void);
-void drawCarObj(void);
-void drawHierarchy(void);
+// Global variables
+Car* carPtr = nullptr;
+float carX = 0.0f;
+float carY = 0.0f;
+float carRotation = 0.0f;
+
+GLuint BackgroundTexture = 0; // Texture ID for background image
+GLuint myShaderProgram; // Shader program ID
+GLuint locT; // Location of "T" uniform variable
+
+//
+// Demo model
+//
+float theta0 = 0.0f;
+float theta1 = 0.1f;
+float theta2 = 0.0f;
+float theta1b = glm::radians(45.0f);
+
+// Matrix stack
+stack<glm::mat4x4> matrixStack;
 
 // Mouse input (rotation) example
 void mouseButtonDown(int button_id, int state, int x, int y);
 void mouseMove(int x, int y);
 void keyDown(unsigned char key, int x, int y);
 
-// Global variables
-const int WINDOW_WIDTH = 1920;
-const int WINDOW_HEIGHT = 1080;
-const std::string WINDOW_TITLE = "OpenGL Vehicle";
+// Variable we'll use to animate (rotate) our star object
+float theta = 0.0f;
 
-// Matrix stack for hierarchical modelling
-std::stack<glm::mat4> g_modelViewMatrixStack;
-glm::mat4 g_modelView = glm::mat4(1);
+// Variables needed to track where the mouse pointer is so we can determine which direction it's moving in
+int mouse_x;
+int mouse_y;
+bool mDown = false;
 
-// Car variables
-Car* g_carPtr = nullptr;
-float g_carX = 0.0f;
-float g_carY = 0.0f;
-float g_carRotation = 0.0f;
-float g_carScale = 0.0f;
-float g_theta = 0.0f;
-float g_transX = 0.0f;
-float g_transY = 0.0f;
+glm::mat4 model_view = glm::mat4(1);
 
-GLuint g_carShaderProgram;
-GLuint g_locT;
+GLuint quadVao;
+GLuint backgroundQuadVAO;
+GLuint backgroundQuadVBO;
+GLuint backgroundQuadTextureVBO;
 
-GLuint g_carTexture;
-GLuint g_carNormalMap;
-GLuint g_wheelTexture;
-GLuint g_wheelNormalMap;
-GLuint g_tyreTexture;
-GLuint g_tyreNormalMap;
-
-GLuint g_carPosVBO;
-GLuint g_carTexVBO;
-GLuint g_carIndicesVBO;
-GLuint g_carVAO;
-
-// Commented out values are for wheel arches (keeping in-case I need them)
-static GLfloat g_carVertices[] = {
-	-3.8f,		-0.74f,
-	-4.2f,		-0.73f,
-	-4.48f,		-0.57f,
-	-4.49f,		-0.38f,
-	-4.62f,		-0.32f,
-	-4.62f,		-0.28f,
-	-4.53f,		-0.24f,
-	-4.57f,		-0.1f,
-	-4.54f,		0.21f,
-	-1.4f,		0.59f,
-	-0.51f,		1.15f,
-	0.8f,		1.14f,
-	1.8f,		1.03f,
-	3.55f,		0.41f,
-	4.44f,		0.22f,
-	4.5f,		-0.2f,
-	4.65f,		-0.28f,
-	4.65f,		-0.33f,
-	4.51f,		-0.39f,
-	4.32f,		-0.37f,
-	4.15f,		-0.56f,
-	3.3f,		-0.74f,
-	//3.3f,		-0.41f,
-	//3.23f,		-0.22f,
-	//3.04f,		-0.03f,
-	//2.8f,		0.04f,
-	//2.56f,		0.07f,
-	//2.39f,		0.07f,
-	//2.04f,		-0.04f,
-	//1.86f,		-0.24f,
-	//1.79f,		-0.46f,
-	1.75f,		-0.88f,
-	-2.13f,		-0.88f,
-	//-2.37f,		-0.21f,
-	//-2.51f,		-0.05f,
-	//-2.81f,		0.05f,
-	//-3.35f,		0.05f,
-	//-3.55f,		-0.02f,
-	//-3.68f,		-0.13f,
-	//-3.77f,		-0.33f
-};
-static float g_carTexCoords[] = {
-	0.0f, 0.0f,
-	0.5f, 0.5f,
-	0.0f, 1.0f,
-	1.0f, 1.0f
-};
-static GLubyte g_carVertexIndices[] = {
-	0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23
+static GLfloat bgQuadVerts[] =
+{
+	-10.0f,	-10.0f,
+	10.0f,	-10.0f,
+	10.0f,	10.0f,
+	-10.0f,	10.0f
 };
 
-// Mouse input variables
-int g_mouseX;
-int g_mouseY;
-bool g_mDown = false;
+static GLfloat bgQuadTexCoords[] =
+{
+	1.0f,	1.0f,
+	0.0f,	1.0f,
+	0.0f,	0.0f,
+	1.0f,	0.0f
+};
 
-int main(int argc, char* argv[]) {
+GLuint quadPosVBO, quadColourVBO, quadTexCoordVBO, quadIndicesVBO;
 
+static GLfloat boxVertices[] = {
+
+	-0.4f, -0.7f,
+	-0.4f, 0.7f,
+	0.4f, -0.7f,
+	0.4f, 0.7f
+
+};
+static GLubyte boxColors[] = {
+
+	255, 0, 0,
+	255, 255, 0,
+	0, 255, 0,
+	0, 255, 255
+};
+
+static GLfloat boxTextureCoords[] = {
+
+0.0f, 1.0f,
+0.0f, 0.0f,
+1.0f, 1.0f,
+1.0f, 0.0f
+};
+
+static GLubyte boxIndices[] = { 0,1,2,3 };
+
+int main(int argc, char* argv[])
+{
 	init(argc, argv);
-
 	glutMainLoop();
-
 	return 0;
 }
 
-void init(int argc, char* argv[]) {
 
+void init(int argc, char* argv[])
+{
 	// 1. Initialise FreeGLUT
 	glutInit(&argc, argv);
 
@@ -135,14 +140,14 @@ void init(int argc, char* argv[]) {
 	glutInitContextProfile(GLUT_COMPATIBILITY_PROFILE);
 	glutInitDisplayMode(GLUT_RGBA | GLUT_DEPTH | GLUT_DOUBLE);
 
-	glutInitWindowSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+	glutInitWindowSize(800, 800);
 	glutInitWindowPosition(64, 64);
-	glutCreateWindow(WINDOW_TITLE.c_str());
+	glutCreateWindow("30036965 | OpenGL Vehicle");
 
 	// Display callback
 	glutDisplayFunc(display);
 
-		// Register keyboard and mouse callback functions
+	// Register keyboard and mouse callback functions
 	glutKeyboardFunc(keyDown);
 	glutMouseFunc(mouseButtonDown);
 	glutMotionFunc(mouseMove);
@@ -151,11 +156,13 @@ void init(int argc, char* argv[]) {
 	GLenum err = glewInit();
 
 	// Ensure the GLEW library was initialised successfully before proceeding
-	if (err == GLEW_OK) {
-		std::cout << "GLEW initialised okay\n";
+	if (err == GLEW_OK) 
+	{
+		cout << "GLEW initialised okay\n";
 	}
-	else {
-		std::cout << "GLEW could not be initialised!\n";
+	else
+	{
+		cout << "GLEW could not be initialised!\n";
 		throw;
 	}
 
@@ -165,116 +172,119 @@ void init(int argc, char* argv[]) {
 	glGetIntegerv(GL_MAJOR_VERSION, &majorVersion);
 	glGetIntegerv(GL_MINOR_VERSION, &minorVersion);
 
-	std::cout << "OpenGL version " << majorVersion << "." << minorVersion << "\n\n";
+	cout << "OpenGL version " << majorVersion << "." << minorVersion << "\n\n";
 
 	// Report maximum number of vertex attributes
 	GLint numAttributeSlots;
 	glGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &numAttributeSlots);
-	std::cout << "GL_MAX_VERTEX_ATTRIBS = " << numAttributeSlots << std::endl;
+	cout << "GL_MAX_VERTEX_ATTRIBS = " << numAttributeSlots << endl;
 
 	// 3. Initialise OpenGL settings and objects we'll use in our scene
 	glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
 
-	/* TESTING CODE - REMOVE LATER
-	glGenVertexArrays(1, &g_carVAO);
-	glBindVertexArray(g_carVAO);
+	// Shader setup - more on this next week!!!
+	myShaderProgram = setupShaders(string("Shaders\\basic_vertex_shader.txt"), string("Shaders\\basic_fragment_shader.txt"));
+	locT = glGetUniformLocation(myShaderProgram, "T");
 
-	glGenBuffers(1, &g_carPosVBO);
-	glBindBuffer(GL_ARRAY_BUFFER, g_carPosVBO);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(g_carVertices), g_carVertices, GL_STATIC_DRAW);
-	glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, (const GLvoid*)0);
-	glEnableVertexAttribArray(0);
+	setupBackgroundQuad();
 
-	glGenBuffers(1, &g_carTexVBO);
-	glBindBuffer(GL_ARRAY_BUFFER, g_carTexVBO);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(g_carTexCoords), g_carTexCoords, GL_STATIC_DRAW);
-	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 0, (const GLvoid*)0);
-	glEnableVertexAttribArray(1);
-
-	glGenBuffers(1, &g_carIndicesVBO);
-	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, g_carIndicesVBO);
-	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(g_carVertexIndices), g_carVertexIndices, GL_STATIC_DRAW);
-
-	glBindVertexArray(0);
-	// END TESTING CODE*/
-
-	// Setup shaders
-	g_carShaderProgram = setupShaders(std::string("Shaders\\basic_vertex_shader.txt"), std::string("Shaders\\basic_fragment_shader.txt"));
-	g_locT = glGetUniformLocation(g_carShaderProgram, "T");
-
-	// load the car textures
-	g_carTexture = fiLoadTexture("..\\..\\Common\\Resources\\Textures\\car_t.png");
-	g_carNormalMap = fiLoadTexture("..\\..\\Common\\Resources\\Textures\\car_n.png");
-	g_wheelTexture = fiLoadTexture("..\\..\\Common\\Resources\\Textures\\wheel_t.png");
-	g_wheelNormalMap = fiLoadTexture("..\\..\\Common\\Resources\\Textures\\wheel_n.png");
-	g_tyreTexture = fiLoadTexture("..\\..\\Common\\Resources\\Textures\\tyre_t.png");
-	g_tyreNormalMap = fiLoadTexture("..\\..\\Common\\Resources\\Textures\\tyre_n.png");
+	BackgroundTexture = fiLoadTexture("Resources\\Textures\\background.png");
 
 	// Set Projection Matrix
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	gluOrtho2D(-1.0f, 1.0f, -1.0f, 1.0f);
+	gluOrtho2D(-10.0f, 10.0f, -10.0f, 10.0f);
 
 	glMatrixMode(GL_MODELVIEW);
 	glm::vec3 eye(0, 0, -0.5);
 	glm::vec3 target(0, 0, 0);
 	glm::vec3 up(0, 1, 0);
-	g_modelView = glm::lookAt(eye, target, up);
+	model_view = glm::lookAt(eye, target, up);
+	
 
-	// Create new Snowman instance
-	g_carPtr = new Car();
+	// Create a new instance of the car class
+	carPtr = new Car();
 }
 
-
-
-void display(void) {
-
+void display(void)
+{
 	//clear the buffers to the following preset values
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-	// Apply transformation, rotation and scaling to the modelView matrix
-	glm::mat4 R = glm::rotate(g_modelView, g_theta, glm::vec3(0.0f, 0.0f, 1.0f));
-	glm::mat4 S = glm::scale(g_modelView, glm::vec3(0.1f + g_carScale, 0.2f + g_carScale, 1.0f));
-	glm::mat4 T = glm::translate(g_modelView, glm::vec3(g_transX, g_transY, 0.0f));
-	glm::mat4 C = T * R * S;
-	glUniformMatrix4fv(g_locT, 1, GL_FALSE, glm::value_ptr(C)); // pass the transformation matrix to the shader
-
-	// funciton that draws the car
-	//drawCar();
-	drawCarObj();
-	//drawStar();
+	
+	drawBackgroundQuad();
+	carPtr->render(carX, carY, 0.2f, carRotation);
 
 	//instructs the rendering that you are done with the current frame and buffers should be swapped to work on the next one.
 	glutSwapBuffers();
 }
 
-void drawCar(void)
+void setupBackgroundQuad(void)
 {
-	glUseProgram(g_carShaderProgram);
-	glBindVertexArray(g_carVAO);
-	glDrawArrays(GL_POLYGON, 0, 24);
+	glGenVertexArrays(1, &backgroundQuadVAO);
+	glBindVertexArray(backgroundQuadVAO);
+
+	glGenBuffers(1, &backgroundQuadVBO);
+	glBindBuffer(GL_ARRAY_BUFFER, backgroundQuadVBO);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(bgQuadVerts), bgQuadVerts, GL_STATIC_DRAW);
+	glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, (const GLvoid*)0);
+	glEnableVertexAttribArray(0);
+
+	glGenBuffers(1, &backgroundQuadTextureVBO);
+	glBindBuffer(GL_ARRAY_BUFFER, backgroundQuadTextureVBO);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(bgQuadTexCoords), bgQuadTexCoords, GL_STATIC_DRAW);
+	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 0, (const GLvoid*)0);
+	glEnableVertexAttribArray(2);
+
+	glBindVertexArray(0);
 }
 
-void drawCarObj(void)
+
+void drawBackgroundQuad(void)
 {
-	g_carPtr->renderCar(g_carX, g_carY, 0.25f, g_carRotation);
-}
+	glUseProgram(myShaderProgram);
+	glEnable(GL_TEXTURE_2D);
+	glBindTexture(GL_TEXTURE_2D, BackgroundTexture);
+	glUniform1i(glGetUniformLocation(myShaderProgram, "BackgroundTexture"), 0);
 
-void drawHierarchy(glm::mat4x4& R)
-{
-	g_modelViewMatrixStack.push(R);
+	//glm::mat4 T = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	//glm::mat4 R = glm::rotate(glm::mat4(1.0f), 0.0f, glm::vec3(0.0f, 0.0f, 1.0f));
+	glm::mat4 S = glm::scale(glm::mat4(1.0f), glm::vec3(0.1f, 0.1f, 1.0f));
+	glm::mat4x4 M = S;//T * R * S;
 
-	R = R * glm::translate(glm::mat4x4(1.0f), glm::vec3(0.0f, 0.0f, 0.0f));
-	glLoadMatrixf((GLfloat*)&R);
 
-	//drawCar();
+	glUniformMatrix4fv(locT, 1, GL_FALSE, glm::value_ptr(M));
+	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
+	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
 
-	g_modelViewMatrixStack.push(R);
+	//glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 800, 800, 0, GL_RGBA, GL_UNSIGNED_BYTE, &BackgroundTexture);
 
-	R = R * glm::translate(glm::mat4x4(1.0f), glm::vec3(0.0f, 0.0f, 0.0f));
-	glLoadMatrixf((GLfloat*)&R);
+	std::cout << "Texture ID: " << BackgroundTexture << std::endl;
+	glBindVertexArray(backgroundQuadVAO);
+	glDrawArrays(GL_QUADS, 0, 4);
+	
+	glUseProgram(0);
 
-	//drawWheel();
+	//glBindTexture(GL_TEXTURE_2D, BackgroundTexture);
+	
+	/*glBegin(GL_QUADS);
+
+	glColor3ub(255, 255, 255);
+
+	glTexCoord2f(1.0f, 1.0f);
+	glVertex2f(-10.0f, -10.0f);
+
+	glTexCoord2f(0.0f, 1.0f);
+	glVertex2f(10.0f, -10.0f);
+
+	glTexCoord2f(0.0f, 0.0f);
+	glVertex2f(10.0f, 10.0f);
+
+	glTexCoord2f(1.0f, 0.0f);
+	glVertex2f(-10.0f, 10.0f);
+
+	glEnd();*/
 }
 
 #pragma region Event handling functions
@@ -285,55 +295,57 @@ void mouseButtonDown(int button_id, int state, int x, int y) {
 
 		if (state == GLUT_DOWN) {
 
-			g_mouseX = x;
-			g_mouseY = y;
+			mouse_x = x;
+			mouse_y = y;
 
-			g_mDown = true;
+			mDown = true;
 
 		}
 		else if (state == GLUT_UP) {
 
-			g_mDown = false;
+			mDown = false;
 		}
 	}
 }
 void mouseMove(int x, int y) {
 
-	if (g_mDown) {
+	if (mDown) {
 
-		int dx = x - g_mouseX;
-		int dy = y - g_mouseY;
+		int dx = x - mouse_x;
+		int dy = y - mouse_y;
 
 		// Ctrl click to rotate, click on its own to move...
 		if (glutGetModifiers() == GLUT_ACTIVE_CTRL) {
-			
-			
-			//g_theta1 += float(dy) * 0.01;
-			//g_theta1b += float(dy) * 0.01;
-			//g_theta2 += float(dy) * 0.01;
 
-			g_carRotation += float(dy);
+
+			theta1 += float(dy) * 0.01;
+			theta1b += float(dy) * 0.01;
+			theta2 += float(dy) * 0.01;
+
+			carRotation += float(dy);
 		}
 		else {
 
-			g_carX += float(dx) * 0.0025f;
-			g_carY -= float(dy) * 0.0025f;
+			carX += float(dx) * 0.0025f;
+			carY -= float(dy) * 0.0025f;
 		}
 
 
-		g_mouseX = x;
-		g_mouseY = y;
+		mouse_x = x;
+		mouse_y = y;
 
 		glutPostRedisplay();
 	}
 }
-void keyDown(unsigned char key, int x, int y) {
 
+
+void keyDown(unsigned char key, int x, int y) {
+	
 	if (key == 'r') {
 
-		g_carX = 0.0f;
-		g_carY = 0.0f;
-		g_carRotation = 0.0f;
+		carX = 0.0f;
+		carY = 0.0f;
+		carRotation = 0.0f;
 
 		glutPostRedisplay();
 	}

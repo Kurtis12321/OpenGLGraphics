@@ -1,4 +1,5 @@
 #include "Wheel.h"
+#include "tyre.h"
 
 struct GUVector2
 {
@@ -11,7 +12,8 @@ const float gu_pi = 3.1416;
 const int num_points_on_circle = 32;
 const int num_points = num_points_on_circle + 2;
 
-Wheel::Wheel() {
+Wheel::Wheel()
+{
 
 	// Setup circle VBO
 
@@ -52,14 +54,14 @@ Wheel::Wheel() {
 		glBindVertexArray(wheelVAO);
 
 		// Copy vertex position data to VBO
-		glGenBuffers(1, &vertexPositionVBO);
-		glBindBuffer(GL_ARRAY_BUFFER, vertexPositionVBO);
+		glGenBuffers(1, &wheelVertexPositionVBO);
+		glBindBuffer(GL_ARRAY_BUFFER, wheelVertexPositionVBO);
 		glBufferData(GL_ARRAY_BUFFER, num_points * sizeof(GUVector2), vertex_xy_coords, GL_STATIC_DRAW);
 		glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, (const GLvoid*)0);
 
 		// Copy texture coordinate data to VBO
-		glGenBuffers(1, &texCoordVBO);
-		glBindBuffer(GL_ARRAY_BUFFER, texCoordVBO);
+		glGenBuffers(1, &wheelTexCoordVBO);
+		glBindBuffer(GL_ARRAY_BUFFER, wheelTexCoordVBO);
 		glBufferData(GL_ARRAY_BUFFER, num_points * sizeof(GUVector2), vertex_texture_coords, GL_STATIC_DRAW);
 		glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 0, (const GLvoid*)0);
 
@@ -72,12 +74,21 @@ Wheel::Wheel() {
 		// Once VBOs setup we can dispose of the buffers in system memory - they are no longer needed
 		free(vertex_xy_coords);
 		free(vertex_texture_coords);
+
+		tyre = new Tyre();
 	}
 }
 
 
-void Wheel::render(void) {
+void Wheel::render(GLuint texture, GLuint normalMap, GLuint tyreTexture, GLuint tyreNormalMap) {
+
+	glBindTexture(GL_TEXTURE_2D, texture);
 
 	glBindVertexArray(wheelVAO);
 	glDrawArrays(GL_TRIANGLE_FAN, 0, num_points);
+	glBindVertexArray(0);
+
+	glBindTexture(GL_TEXTURE_2D, 0);
+
+	tyre->renderTyre(tyreTexture, tyreNormalMap);
 }

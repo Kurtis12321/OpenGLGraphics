@@ -9,6 +9,8 @@
 #include "texture_loader.h"
 #include "shader_setup.h"
 
+#include "globals.h"
+
 static GLfloat g_bodyVertices[] = {
 	-3.8f,		-0.74f,
 	-4.2f,		-0.73f,
@@ -52,17 +54,36 @@ static GLfloat g_bodyVertices[] = {
 	//-3.77f,		-0.33f
 };
 static float g_bodyTexCoords[] = {
-	0.0f, 0.0f,
-	0.5f, 0.0f,
-	0.0f, 0.5f,
-	1.0f, 1.0f
+	0.084f, 0.068f,
+	0.084f, 0.076f,
+	0.017f, 0.1521f,
+	0.015f, 0.244f,
+	0.023f, 0.2776f,
+	0.023f, 0.289f,
+	0.126f, 0.3166f,
+	0.067f, 0.369f,
+	0.1f,	0.529f,
+	0.34f,	0.712f,
+	0.44f,	0.989f,
+	0.58f,	0.989f,
+	0.69f,	0.928f,
+	0.87f,	0.649f,
+	0.97f,	0.529f,
+	0.98f,	0.327f,
+	0.99f,	0.289f,
+	0.99f,	0.277f,
+	0.98f,	0.24f,
+	0.96f,	0.251f,
+	0.94f,	0.164f,
+	0.85f,	0.084f,
+	0.68f,	0.012f,
+	0.26f,	0.012f
 };
 
 class Body {
-
 	GLuint bodyVAO;
-	GLuint vertexPositionVBO;
-	GLuint texCoordVBO;
+	GLuint bodyVertexPositionVBO;
+	GLuint bodyTexCoordVBO;
 
 public:
 	Body();
