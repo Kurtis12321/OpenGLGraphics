@@ -1,0 +1,26 @@
+#version 330
+
+//uniforms
+uniform mat4 u_transform;
+
+//inputs
+layout(location = 0) in vec4 position;
+layout(location = 1) in vec2 textureCoord;
+layout(location = 2) in vec4 colour;
+
+//outputs
+out packet {
+
+	vec4 colour;
+	vec2 textureCoord;
+
+} outputVertex;
+
+void main()
+{
+	outputVertex.colour = colour;
+	outputVertex.textureCoord = textureCoord;
+	
+	vec4 pos = vec4(position.x, position.y, 0.0, 1.0);
+	gl_Position = u_transform * pos;
+}

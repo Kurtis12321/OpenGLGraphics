@@ -9,8 +9,6 @@
 #include "texture_loader.h"
 #include "shader_setup.h"
 
-#include "globals.h"
-
 class Tyre
 {
 
@@ -20,7 +18,7 @@ class Tyre
 public:
 
 	Tyre();
-	void renderTyre(GLuint texture, GLuint normalMap);
+	void renderTyre(GLuint texture);
 };
 
 #endif //TYRE_H

@@ -1,94 +1,79 @@
+//Adapted from the Circle class from the tutorial resources
+
 #include "Wheel.h"
 #include "tyre.h"
 
-struct GUVector2
-{
-	float x;
-	float y;
-};
-const float gu_pi = 3.1416;
+struct GUVector2 {	float x, y;	};
 
-// Global variable to determine number of points on the circle.  Since we draw the filled in circle with triangle fan the actual number of points stored = num_points_on_circle + 2 since we need to store the point at the centre of the circle first and the first point on the circumference at the end of the triangle fan point list to close the loop
-const int num_points_on_circle = 32;
-const int num_points = num_points_on_circle + 2;
+const float PI = 3.1416;
+const int NUM_POINTS = 32;
+const int NUM_VERTICES = NUM_POINTS + 2;
 
 Wheel::Wheel()
 {
+	// Create arrays to hold vertex & texture coord data
+	GUVector2* vertices = (GUVector2*)malloc(NUM_VERTICES * sizeof(GUVector2));
+	GUVector2* texCoords = (GUVector2*)malloc(NUM_VERTICES * sizeof(GUVector2));
 
-	// Setup circle VBO
+	// Store point at origin (centre of circle / triangle fan used to render the circle)
+	vertices[0].x = 0.0f;
+	vertices[0].y = 0.0f;
 
-	// Setup vertex xy coordinates and texture coordinates (modelling coordinates)
-	GUVector2* vertex_xy_coords = (GUVector2*)malloc(num_points * sizeof(GUVector2));
-	GUVector2* vertex_texture_coords = (GUVector2*)malloc(num_points * sizeof(GUVector2));
+	texCoords[0].x = 0.5f;
+	texCoords[0].y = 0.5f;
 
-	if (vertex_xy_coords && vertex_texture_coords) {
+	// Setup points around the circumference of the circle
+	float theta = 0.0f;
+	float theta_delta = (PI * 2.0f) / float(NUM_POINTS);
 
-		// Store point at origin (centre of circle / triangle fan used to render the circle)
-		vertex_xy_coords[0].x = 0.0f;
-		vertex_xy_coords[0].y = 0.0f;
+	for (int i = 1; i < NUM_VERTICES; ++i, theta += theta_delta) {
 
-		vertex_texture_coords[0].x = 0.5f;
-		vertex_texture_coords[0].y = 0.5f;
+		float x = cosf(theta);
+		float y = sinf(theta);
 
-		// Setup points around the circumference of the circle
-		float theta = 0.0f;
-		float theta_delta = (gu_pi * 2.0f) / float(num_points_on_circle);
+		// Setup vertex coordinate
+		vertices[i].x = x;
+		vertices[i].y = y;
 
-		for (int i = 1; i < num_points; ++i, theta += theta_delta) {
-
-			float x = cosf(theta);
-			float y = sinf(theta);
-
-			// Setup vertex coordinate
-			vertex_xy_coords[i].x = x;
-			vertex_xy_coords[i].y = y;
-
-			// Setup corresponding texture coordinate
-			vertex_texture_coords[i].x = (x * 0.5f) + 0.5f;
-			vertex_texture_coords[i].y = 1.0f - ((y * 0.5f) + 0.5f);
-		}
-
-		// Setup VBOs
-
-		glGenVertexArrays(1, &wheelVAO);
-		glBindVertexArray(wheelVAO);
-
-		// Copy vertex position data to VBO
-		glGenBuffers(1, &wheelVertexPositionVBO);
-		glBindBuffer(GL_ARRAY_BUFFER, wheelVertexPositionVBO);
-		glBufferData(GL_ARRAY_BUFFER, num_points * sizeof(GUVector2), vertex_xy_coords, GL_STATIC_DRAW);
-		glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, (const GLvoid*)0);
-
-		// Copy texture coordinate data to VBO
-		glGenBuffers(1, &wheelTexCoordVBO);
-		glBindBuffer(GL_ARRAY_BUFFER, wheelTexCoordVBO);
-		glBufferData(GL_ARRAY_BUFFER, num_points * sizeof(GUVector2), vertex_texture_coords, GL_STATIC_DRAW);
-		glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 0, (const GLvoid*)0);
-
-		// Enable position and texture coordinate buffer inputs
-		glEnableVertexAttribArray(0);
-		glEnableVertexAttribArray(2);
-
-		glBindVertexArray(0);
-
-		// Once VBOs setup we can dispose of the buffers in system memory - they are no longer needed
-		free(vertex_xy_coords);
-		free(vertex_texture_coords);
-
-		tyre = new Tyre();
+		// Setup corresponding texture coordinate
+		texCoords[i].x = (x * 0.5f) + 0.5f;
+		texCoords[i].y = 1.0f - ((y * 0.5f) + 0.5f);
 	}
+	
+	glGenVertexArrays(1, &wheelVAO);
+	glBindVertexArray(wheelVAO);
+	
+	glGenBuffers(1, &wheelVertexPositionVBO);
+	glBindBuffer(GL_ARRAY_BUFFER, wheelVertexPositionVBO);
+	glBufferData(GL_ARRAY_BUFFER, NUM_VERTICES * sizeof(GUVector2), vertices, GL_STATIC_DRAW);
+	glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, nullptr);
+	glEnableVertexAttribArray(0);
+	
+	glGenBuffers(1, &wheelTexCoordVBO);
+	glBindBuffer(GL_ARRAY_BUFFER, wheelTexCoordVBO);
+	glBufferData(GL_ARRAY_BUFFER, NUM_VERTICES * sizeof(GUVector2), texCoords, GL_STATIC_DRAW);
+	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 0, nullptr);
+	glEnableVertexAttribArray(1);
+
+	glBindVertexArray(0);
+
+	// rmemeber to free the memory allocated for the vertices & texCoords arrays
+	free(vertices);
+	free(texCoords);
+
+	tyre = new Tyre();
 }
 
 
-void Wheel::render(GLuint texture, GLuint normalMap, GLuint tyreTexture, GLuint tyreNormalMap) {
+void Wheel::render(GLuint texture, GLuint tyreTexture) {
 
 	glBindTexture(GL_TEXTURE_2D, texture);
 
 	glBindVertexArray(wheelVAO);
-	glDrawArrays(GL_TRIANGLE_FAN, 0, num_points);
+	glDrawArrays(GL_TRIANGLE_FAN, 0, NUM_VERTICES);
 	glBindVertexArray(0);
 
 	glBindTexture(GL_TEXTURE_2D, 0);
 
-	tyre->renderTyre(tyreTexture, tyreNormalMap);
+	tyre->renderTyre(tyreTexture);
 }

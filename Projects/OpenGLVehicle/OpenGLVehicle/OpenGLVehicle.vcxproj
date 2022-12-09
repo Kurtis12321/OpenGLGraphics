@@ -145,36 +145,27 @@
   <ItemGroup>
     <ClCompile Include="Body.cpp" />
     <ClCompile Include="Car.cpp" />
-    <ClCompile Include="Circle.cpp" />
-    <ClCompile Include="Door.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="shader_setup.cpp" />
-    <ClCompile Include="Snowman.cpp" />
     <ClCompile Include="texture_loader.cpp" />
     <ClCompile Include="Tyre.cpp" />
     <ClCompile Include="Wheel.cpp" />
-    <ClCompile Include="Window.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Body.h" />
     <ClInclude Include="Car.h" />
-    <ClInclude Include="Circle.h" />
-    <ClInclude Include="Door.h" />
-    <ClInclude Include="globals.h" />
     <ClInclude Include="shader_setup.h" />
-    <ClInclude Include="Snowman.h" />
     <ClInclude Include="texture_loader.h" />
     <ClInclude Include="Tyre.h" />
+    <ClInclude Include="VertexArrays.h" />
     <ClInclude Include="Wheel.h" />
-    <ClInclude Include="Window.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <Text Include="circleFragmentShader.txt" />
-    <Text Include="Shaders\basic_fragment_shader.txt" />
-    <Text Include="Shaders\basic_vertex_shader.txt" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="Shaders\fragmentShader.txt" />
+    <Text Include="Shaders\vertexShader.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

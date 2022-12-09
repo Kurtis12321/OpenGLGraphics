@@ -9,8 +9,6 @@
 #include "texture_loader.h"
 #include "shader_setup.h"
 
-#include "globals.h"
-
 // declare tyre as a class to prevent include loops
 class Tyre;
 
@@ -22,13 +20,8 @@ class Wheel
 	Tyre* tyre;
 
 public:
-
-	// Default constructor - setup circle with unit radius
 	Wheel();
-
-	// Render circle - all relevant transformations are assumed to be setup before calling this function
-	void render(GLuint texture, GLuint normalMap, GLuint tyreTexture, GLuint tyreNormalMap);
-
+	void render(GLuint texture, GLuint tyreTexture);
 };
 
 
