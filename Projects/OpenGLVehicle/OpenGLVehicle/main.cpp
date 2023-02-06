@@ -347,7 +347,7 @@ void keyPressed(unsigned char key, int x, int y)
 		carX = 0.0f;
 		carY = 0.0f;
 
-		glutPostRedisplay();
+	glutPostRedisplay();
 	}
 }
 

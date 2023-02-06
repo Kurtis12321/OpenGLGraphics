@@ -1,9 +1,2 @@
-﻿  Body.cpp
-  Car.cpp
-  Tyre.cpp
-E:\- GIT\OpenGLGraphics\Projects\OpenGLVehicle\OpenGLVehicle\Tyre.cpp(6,24): warning C4305: 'initializing': truncation from 'double' to 'float'
-  Wheel.cpp
-E:\- GIT\OpenGLGraphics\Projects\OpenGLVehicle\OpenGLVehicle\Wheel.cpp(8,24): warning C4305: 'initializing': truncation from 'double' to 'float'
-  main.cpp
-  Generating Code...
-  OpenGLVehicle.vcxproj -> E:\- GIT\OpenGLGraphics\Projects\OpenGLVehicle\Debug\OpenGLVehicle.exe
+﻿  main.cpp
+  OpenGLVehicle.vcxproj -> Y:\Documents\Git\OpenGLGraphics\Projects\OpenGLVehicle\Debug\OpenGLVehicle.exe
